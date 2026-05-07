@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吉米文 — 每日 AI & UX 雷達</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F9F7F4;
+    --surface: #FFFFFF;
+    --text: #1A1916;
+    --text-muted: #6B6861;
+    --text-hint: #A8A49E;
+    --border: rgba(26,25,22,0.1);
+    --border-strong: rgba(26,25,22,0.2);
+    --tag-ai-bg: #EEEDFE; --tag-ai: #3C3489;
+    --tag-ux-bg: #E1F5EE; --tag-ux: #085041;
+    --tag-biz-bg: #FAEEDA; --tag-biz: #633806;
+    --accent: #1A1916;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412;
+      --surface: #1E1D1B;
+      --text: #EAE8E3;
+      --text-muted: #9E9A94;
+      --text-hint: #5C5955;
+      --border: rgba(234,232,227,0.08);
+      --border-strong: rgba(234,232,227,0.15);
+      --tag-ai-bg: #26215C; --tag-ai: #CECBF6;
+      --tag-ux-bg: #04342C; --tag-ux: #9FE1CB;
+      --tag-biz-bg: #412402; --tag-biz: #FAC775;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border-strong);
+    padding: 2.5rem 0 1.5rem;
+    animation: fadeDown .4s ease both;
+  }
+  .site-eyebrow {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    margin-bottom: .5rem;
+  }
+  .site-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+  .site-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Date tabs */
+  .date-nav {
+    display: flex;
+    gap: 6px;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .date-btn {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 12px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .date-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .date-btn:hover:not(.active) { background: var(--border); }
+
+  /* Main */
+  main { padding: 2rem 0 3rem; }
+
+  /* Edition banner */
+  .edition-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    animation: fadeUp .4s .1s ease both;
+  }
+  .edition-date {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .edition-count {
+    font-size: 12px;
+    color: var(--text-hint);
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-hint);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin: 1.75rem 0 .875rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: .5rem;
+  }
+
+  /* News list */
+  .news-list { list-style: none; }
+  .news-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    animation: fadeUp .35s ease both;
+  }
+  .news-item:last-child { border-bottom: none; }
+  .news-item:hover .news-text { color: var(--text-muted); }
+  .news-row { display: flex; gap: 10px; align-items: flex-start; }
+  .news-tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  .tag-ai  { background: var(--tag-ai-bg);  color: var(--tag-ai); }
+  .tag-ux  { background: var(--tag-ux-bg);  color: var(--tag-ux); }
+  .tag-biz { background: var(--tag-biz-bg); color: var(--tag-biz); }
+  .news-content {}
+  .news-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+    transition: color .15s;
+  }
+  .news-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--text-hint);
+    margin-top: 4px;
+    text-decoration: none;
+    transition: color .15s;
+  }
+  .news-link:hover { color: var(--text-muted); }
+  .news-link::after { content: '↗'; font-size: 10px; }
+
+  /* Radar box */
+  .radar-box {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 2rem;
+    animation: fadeUp .4s .25s ease both;
+  }
+  .radar-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: .75rem;
+  }
+  .radar-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Noto Serif TC', serif;
+  }
+  .radar-name { font-size: 13px; font-weight: 500; }
+  .radar-label { font-size: 12px; color: var(--text-hint); }
+  .radar-divider { height: 1px; background: var(--border); margin-bottom: .875rem; }
+  .radar-section { margin-bottom: 1rem; }
+  .radar-section:last-child { margin-bottom: 0; }
+  .radar-section-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-hint); margin-bottom: .375rem; }
+  .radar-text { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer-left { font-size: 12px; color: var(--text-hint); }
+  .footer-right { font-size: 12px; color: var(--text-hint); }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp   { from { opacity: 0; transform: translateY(8px);  } to { opacity: 1; transform: none; } }
+  .news-item:nth-child(1) { animation-delay: .1s; }
+  .news-item:nth-child(2) { animation-delay: .15s; }
+  .news-item:nth-child(3) { animation-delay: .2s; }
+  .news-item:nth-child(4) { animation-delay: .25s; }
+  .news-item:nth-child(5) { animation-delay: .3s; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <p class="site-eyebrow">Daily Briefing · Taipei</p>
+    <h1 class="site-title">吉米文</h1>
+    <p class="site-desc">Jan 的每日 AI &amp; UX 雷達</p>
+    <nav class="date-nav" id="dateNav">
+      <button class="date-btn" onclick="switchDate(this, 'may4')">5/4</button>
+      <button class="date-btn" onclick="switchDate(this, 'may5')">5/5</button>
+      <button class="date-btn active" onclick="switchDate(this, 'may6')">5/6 今日</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="edition-meta">
+      <span class="edition-date" id="editionDate">2026 年 5 月 6 日</span>
+      <span class="edition-count" id="editionCount">第 42 期</span>
+    </div>
+
+    <p class="section-label">今日精選</p>
+
+    <ul class="news-list" id="newsList"></ul>
+
+    <div class="radar-box" id="radarBox"></div>
+  </main>
+
+  <footer>
+    <span class="footer-left">吉米文 · 台北時間 08:00 發刊</span>
+    <span class="footer-right">由 Claude API 自動生成</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  may6: {
+    date: '2026 年 5 月 6 日',
+    issue: '第 42 期',
+    news: [
+      { tag: 'ai',  text: 'OpenAI 發布 GPT-5，推理速度提升 3 倍，直接整合 o3 推理能力', url: 'https://openai.com', source: 'openai.com' },
+      { tag: 'ux',  text: 'Google 宣布 Material 4 設計系統，AI 元件庫正式對外開放', url: 'https://material.io', source: '9to5google.com' },
+      { tag: 'ai',  text: '微軟 Copilot+ PC 銷量公佈，on-device AI 實際使用率遠低於預期', url: 'https://techcrunch.com', source: 'techcrunch.com' },
+      { tag: 'biz', text: 'ASUS Computex 2026 展前預告：AI PC 新品線曝光，主打本地推理', url: 'https://www.ithome.com.tw', source: 'ithome.com.tw' },
+      { tag: 'ux',  text: 'Figma AI 自動生成元件標注功能上線，設計到交付流程再縮短', url: 'https://figma.com', source: 'figma.com' },
+    ],
+    ux_radar: 'ASUS 這波 Computex 預告跟 Genma 方向高度重疊。on-device 推理的使用者情境，比技術規格更重要——但現在市場還在用 AI 跑分說故事，這個缺口就是我們的機會。',
+    think_radar: '微軟這份數據很有趣。功能存在不等於使用者會用——這是典型的「feature gap vs. scenario gap」。沒有對的情境，再強的技術都只是規格表上的數字。'
+  },
+  may5: {
+    date: '2026 年 5 月 5 日',
+    issue: '第 41 期',
+    news: [
+      { tag: 'ai',  text: 'Anthropic 發布 Claude Sonnet 4.6，agent 任務成功率大幅提升', url: 'https://anthropic.com', source: 'anthropic.com' },
+      { tag: 'biz', text: 'Apple Intelligence 台灣正式上線，繁體中文支援度仍有侷限', url: 'https://apple.com', source: 'apple.com' },
+      { tag: 'ux',  text: 'Nielsen Norman Group：AI 時代的使用者研究方法需要全面更新', url: 'https://nngroup.com', source: 'nngroup.com' },
+      { tag: 'ai',  text: 'Meta 開源 Llama 4 Scout，效能超越 GPT-4o Mini，免費可商用', url: 'https://ai.meta.com', source: 'ai.meta.com' },
+      { tag: 'biz', text: 'Computex 2026 主題確認：AI PC、機器人、次世代顯示三大方向', url: 'https://computex.com.tw', source: 'computex.com.tw' },
+    ],
+    ux_radar: 'NNg 說的沒錯。傳統 usability test 假設使用者有明確目標，但 AI 產品的使用行為更像探索，不是任務完成。研究方法要跟著轉。',
+    think_radar: 'Llama 4 開源這步棋，對小型 AI PC 廠商是好消息。本地運行的模型選項變多，成本壓低，on-device 的商業模式才站得住。'
+  },
+  may4: {
+    date: '2026 年 5 月 4 日',
+    issue: '第 40 期',
+    news: [
+      { tag: 'ai',  text: 'Google I/O 2026 發布 Gemini 2.5 Ultra，多模態理解達新高', url: 'https://io.google', source: 'io.google' },
+      { tag: 'ux',  text: '設計師使用 AI 工具比例達 78%，但只有 23% 覺得真正提升產出品質', url: 'https://uxresearch.com', source: 'uxresearch.com' },
+      { tag: 'biz', text: '台積電 AI 晶片訂單爆量，CoWoS 封裝產能排隊到 2027', url: 'https://digitimes.com.tw', source: 'digitimes.com.tw' },
+      { tag: 'ai',  text: 'Perplexity 月活突破 2 億，搜尋引擎市場格局加速重組', url: 'https://perplexity.ai', source: 'techcrunch.com' },
+      { tag: 'ux',  text: 'iOS 19 洩露設計稿：系統 UI 大改，圓角更大、層級更扁平', url: 'https://macrumors.com', source: 'macrumors.com' },
+    ],
+    ux_radar: '78% 用 AI 工具但只 23% 覺得真的有幫助——這個落差就是設計師現在的痛點。工具不缺，缺的是知道什麼情境該用哪個工具。',
+    think_radar: 'iOS 19 扁平化方向，暗示 Apple 在為 AI 疊加層騰出空間。當系統 UI 退到背景，foreground 就是 AI agent 的地盤。'
+  }
+};
+
+function switchDate(btn, key) {
+  document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderData(key);
+}
+
+function renderData(key) {
+  const d = DATA[key];
+  document.getElementById('editionDate').textContent = d.date;
+  document.getElementById('editionCount').textContent = d.issue;
+
+  const list = document.getElementById('newsList');
+  list.innerHTML = d.news.map(item => `
+    <li class="news-item" onclick="window.open('${item.url}', '_blank')">
+      <div class="news-row">
+        <span class="news-tag tag-${item.tag}">${item.tag === 'ai' ? 'AI' : item.tag === 'ux' ? 'UX' : '商業'}</span>
+        <div class="news-content">
+          <p class="news-text">${item.text}</p>
+          <a class="news-link" href="${item.url}" target="_blank">${item.source}</a>
+        </div>
+      </div>
+    </li>
+  `).join('');
+
+  document.getElementById('radarBox').innerHTML = `
+    <div class="radar-header">
+      <div class="radar-avatar">J</div>
+      <div>
+        <div class="radar-name">Jan 的雷達</div>
+        <div class="radar-label">個人觀點</div>
+      </div>
+    </div>
+    <div class="radar-divider"></div>
+    <div class="radar-section">
+      <p class="radar-section-title">UX 雷達</p>
+      <p class="radar-text">${d.ux_radar}</p>
+    </div>
+    <div class="radar-section">
+      <p class="radar-section-title">思考雷達</p>
+      <p class="radar-text">${d.think_radar}</p>
+    </div>
+  `;
+}
+
+renderData('may6');
+</script>
+</body>
+</html>
